@@ -20,6 +20,7 @@ export const site = {
   googleProfileUrl: 'https://maps.google.com/?cid=4893366288895684433',            // https://maps.google.com/?cid=XXXX
   placeId: '',                     // for scripts/fetch-reviews
   // Contact form (Formspree / Web3Forms / Basin endpoint). Empty = opens WhatsApp with the message.
+  web3formsKey: '',                // paste the access key emailed by web3forms.com; overrides formEndpoint when set
   formEndpoint: 'https://formsubmit.co/ajax/alex.highlightelectrical@gmail.com',
   // Only shown if filled in – never claim an accreditation you do not hold
   accreditations: [],              // e.g. ['NICEIC Approved Contractor','NAPIT Registered']
