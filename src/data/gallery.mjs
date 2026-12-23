@@ -1,0 +1,22 @@
+export const gallery = [
+ ['Electrician carrying out exterior electrical work on a Dorset home','Exterior'],
+ ['Wiring a consumer unit during a fuse board upgrade','Consumer units'],
+ ['Concealed LED cove lighting in a living room','Lighting'],
+ ['Installing a distribution board in a workshop','Commercial'],
+ ['Newly installed consumer unit with labelled circuits','Consumer units'],
+ ['Consumer unit with armoured cable supplies in a garage','Consumer units'],
+ ['Electrical equipment installed in a commercial plant area','Commercial'],
+ ['Staircase with feature wall lighting','Lighting'],
+ ['Electrician fitting containment in a new room','Installations'],
+ ['Fitting trunking and sockets in an office space','Installations'],
+ ['Isolator and wiring next to copper pipework','Installations'],
+ ['Connecting cables inside a distribution enclosure','Installations'],
+ ['Main switch and protective device in a consumer unit','Consumer units'],
+ ['Electrician on site in a building under refurbishment','Installations'],
+ ['Electrician fitting sockets in a warehouse unit','Commercial'],
+ ['Commercial unit with electrical work in progress','Commercial'],
+ ['Wiring a double socket outlet','Repairs'],
+ ['Data cabinet with Cat6 patch panel','Data cabling'],
+ ['Electrician running cable in a new build','Installations'],
+ ['Electrician working at a distribution board with emergency stops','Commercial']
+].map(([alt,cat],i)=>({n:String(i+1).padStart(2,'0'),alt,cat}));

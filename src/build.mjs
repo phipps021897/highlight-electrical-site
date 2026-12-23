@@ -5,6 +5,7 @@ import {site} from './config.mjs';
 import {services, serviceBySlug} from './data/services.mjs';
 import {areas, areaBySlug, counties} from './data/areas.mjs';
 import {posts, postBySlug} from './data/posts.mjs';
+import {gallery} from './data/gallery.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -34,14 +35,14 @@ const I = {
  wa:'M3 21l1.5-5A9 9 0 1 1 8 19.5zM9 9c0 3 3 6 6 6l1-2-2-1-1 1c-1-.5-2-1.500-2.500-2.500l1-1-1-2z'
 };
 const icon = (n,c='') => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]||I.bolt}"/></svg>`;
-const logo = `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ffc400"/><path d="M23 6 11 22h8l-2 12 12-16h-8z" fill="#0b1b2e"/></svg>`;
+const logo = `<img src="/img/logo-light.png" width="130" height="50" alt="Highlight Electrical Services logo">`;
 
 // ─── schema helpers ───
 const orgId = url('/#business');
 const areaServed = [...areas.map(a=>({'@type':'City',name:a.name.split(' &')[0],containedInPlace:{'@type':'AdministrativeArea',name:counties[a.county].name}}))];
 const business = {
  '@type':['Electrician','LocalBusiness'],'@id':orgId,name:site.name,url:url('/'),telephone:site.phoneIntl,
- image:url('/og.svg'),logo:url('/favicon.svg'),
+ image:[url('/img/work-03.webp'),url('/og.png')],logo:url('/img/logo-dark.png'),
  description:'Domestic, commercial and emergency electricians based in Weymouth, Dorset, covering Dorset, Devon and Hampshire.',
  address:{'@type':'PostalAddress',addressLocality:site.town,addressRegion:site.county,addressCountry:'GB'},
  geo:{'@type':'GeoCoordinates',latitude:site.geo.lat,longitude:site.geo.lng},
@@ -56,17 +57,17 @@ const faqSchema = f => ({'@type':'FAQPage',mainEntity:f.map(([q,a])=>({'@type':'
 
 // ─── layout ───
 const topAreas = areas.filter(a=>a.combo||['chickerell','portland','wimborne','wareham','swanage','ringwood','lymington'].includes(a.slug));
-function nav(){return `<header class="hdr"><div class="wrap hdr-in"><a class="brand" href="/">${logo}<span><b>Highlight</b><i>Electrical Services</i></span></a>
+function nav(){return `<header class="hdr"><div class="wrap hdr-in"><a class="brand" href="/" aria-label="Highlight Electrical Services home">${logo}</a>
 <input type="checkbox" id="nt" class="nt" aria-label="Toggle menu"><label for="nt" class="burger" aria-hidden="true"><span></span></label>
-<nav class="nav" aria-label="Main"><a href="/services/">Services</a><a href="/areas/">Areas covered</a><a href="/reviews/">Reviews</a><a href="/blog/">Advice</a><a href="/about/">About</a><a href="/contact/">Contact</a>
+<nav class="nav" aria-label="Main"><a href="/services/">Services</a><a href="/areas/">Areas covered</a><a href="/gallery/">Gallery</a><a href="/reviews/">Reviews</a><a href="/blog/">Advice</a><a href="/about/">About</a><a href="/contact/">Contact</a>
 <a class="btn btn-y" href="tel:${site.phoneIntl}">${icon('phone')} ${site.phoneDisplay}</a></nav></div></header>`}
 function footer(){return `<footer class="ftr"><div class="wrap"><div class="fgrid">
-<div><a class="brand" href="/">${logo}<span><b>Highlight</b><i>Electrical Services</i></span></a>
+<div><a class="brand" href="/" aria-label="Highlight Electrical Services home">${logo}</a>
 <p>Domestic, commercial and emergency electricians based in Weymouth, Dorset, covering Dorset, Devon and Hampshire.</p>
 <p><b>${tel}</b><br>24/7 emergency callouts<br>${site.town}, ${site.county}</p>${site.accreditations.length?`<p class="acc">${site.accreditations.map(esc).join(' · ')}</p>`:''}</div>
 <div><h3>Services</h3><ul>${services.map(s=>`<li><a href="/services/${s.slug}/">${s.name}</a></li>`).join('')}</ul></div>
 <div><h3>Areas</h3><ul>${Object.values(counties).map(c=>`<li><a href="/areas/${c.slug}/"><b>Electrician in ${c.name}</b></a></li>`).join('')}${topAreas.map(a=>`<li><a href="/areas/${a.county}/${a.slug}/">Electrician ${a.name}</a></li>`).join('')}<li><a href="/areas/">All areas…</a></li></ul></div>
-<div><h3>Help</h3><ul><li><a href="/blog/">Electrical advice</a></li><li><a href="/reviews/">Google reviews</a></li><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy &amp; cookies</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div></div>
+<div><h3>Help</h3><ul><li><a href="/blog/">Electrical advice</a></li><li><a href="/gallery/">Gallery</a></li><li><a href="/reviews/">Google reviews</a></li><li><a href="/about/">About us</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy &amp; cookies</a></li><li><a href="/sitemap.xml">Sitemap</a></li><li><a href="/llms.txt">llms.txt</a></li></ul></div></div>
 <p class="copy">© ${new Date().getFullYear()} ${site.name}. ${site.companyNumber?`Registered in England &amp; Wales No. ${esc(site.companyNumber)}. `:''}All work carried out to BS 7671.</p></div></footer>
 <div class="mbar"><a href="tel:${site.phoneIntl}">${icon('phone')}Call</a><a href="https://wa.me/${site.whatsapp}">${icon('wa')}WhatsApp</a><a class="y" href="/contact/">Free quote</a></div>`}
 
@@ -81,7 +82,7 @@ function page({p,title:t0,desc,body,schema=[],crumbs,noindex:ni=false,type='webs
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${canon}">
 <meta name="robots" content="${noindex?'noindex,follow':'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'}">
 ${site.gscVerification?`<meta name="google-site-verification" content="${esc(site.gscVerification)}">`:''}
-<meta name="geo.region" content="GB-DOR"><meta name="geo.placename" content="Weymouth"><meta name="theme-color" content="#0b1b2e">
+<meta name="geo.region" content="GB-DOR"><meta name="geo.placename" content="Weymouth"><meta name="theme-color" content="#2f4f4f">
 <meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}"><meta property="og:site_name" content="${esc(site.name)}"><meta property="og:locale" content="en_GB"><meta property="og:image" content="${url('/og.png')}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
@@ -101,10 +102,13 @@ const cta = (h='Need an electrician in Dorset, Devon or Hampshire?',t='Call now 
 const faqs = f => `<section class="sec"><div class="wrap narrow"><h2>Frequently asked questions</h2>${f.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></section>`;
 const answerBox = (a,label='Quick answer') => `<div class="answer"><span>${label}</span><p>${esc(a)}</p></div>`;
 const svcCard = s => `<a class="card" href="/services/${s.slug}/">${icon(s.icon,'ci')}<h3>${s.name}</h3><p>${s.tag}</p><span class="more">Learn more →</span></a>`;
+const gImg = (n,sm=true,cls='') => { const g=gallery[+n-1]; return `<img ${cls?`class="${cls}" `:''}src="/img/work-${n}${sm?'-sm':''}.webp" alt="${esc(g.alt)}" width="${sm?480:1000}" height="${sm?640:1333}" loading="lazy" decoding="async">`; };
+const gSummary = `<p class="gsum"><span class="stars">★★★★★</span> <b>${site.googleRating}</b> on Google · ${site.googleCount} reviews <small>(${site.googleAsOf})</small></p>`;
+const workStrip = (ids=['02','03','05','18','08','13']) => `<section class="sec"><div class="wrap"><div class="shead"><h2>Recent work</h2><p>Real jobs by our team across Dorset.</p></div><div class="strip-g">${ids.map(i=>`<a href="/gallery/">${gImg(i)}</a>`).join('')}</div><p class="center" style="margin-top:1.5rem"><a class="btn btn-g" href="/gallery/">View the full gallery</a></p></div></section>`;
 const reviewsBlock = (limit=3) => {
   if(!reviews.length) return site.googleReviewUrl?`<section class="sec alt"><div class="wrap narrow center"><h2>Happy with our work?</h2><p>Your Google review helps other local people find a trustworthy electrician.</p><a class="btn btn-y" target="_blank" rel="noopener" href="${esc(site.googleReviewUrl)}">${icon('star')} Leave a Google review</a></div></section>`:'';
   const r = reviews.slice(0,limit);
-  return `<section class="sec alt"><div class="wrap"><h2>What customers say on Google</h2><div class="grid3">${r.map(x=>`<figure class="rev"><div class="stars" aria-label="${x.rating} out of 5">${'★'.repeat(x.rating)}</div><blockquote>${esc(x.text)}</blockquote><figcaption>${esc(x.author)}${x.area?`, ${esc(x.area)}`:''}</figcaption></figure>`).join('')}</div><p class="center"><a href="/reviews/">Read all reviews →</a>${site.googleReviewUrl?` · <a target="_blank" rel="noopener" href="${esc(site.googleReviewUrl)}">Leave a review</a>`:''}</p></div></section>`;
+  return `<section class="sec alt"><div class="wrap"><h2>What customers say on Google</h2>${gSummary}<div class="grid3">${r.map(x=>`<figure class="rev"><div class="stars" aria-label="${x.rating} out of 5">${'★'.repeat(x.rating)}</div><blockquote>${esc(x.text)}</blockquote><figcaption>${esc(x.author)}${x.area?`, ${esc(x.area)}`:''}</figcaption></figure>`).join('')}</div><p class="center"><a href="/reviews/">Read all reviews →</a>${site.googleReviewUrl?` · <a target="_blank" rel="noopener" href="${esc(site.googleReviewUrl)}">Leave a review</a>`:''}</p></div></section>`;
 };
 const areaLink = a => `<a class="chip" href="/areas/${a.county}/${a.slug}/">${esc(a.name)}</a>`;
 const driveText = a => a.mins===0?'our home town, so we can usually attend quickly':a.mins<=35?`around ${a.mins} minutes from our Weymouth base, so we visit regularly`:a.mins<=90?`roughly ${Math.round(a.mins/5)*5} minutes’ drive from Weymouth, within our regular working area`:`around ${Math.round(a.mins/10)*10} minutes from Weymouth; we cover it for planned work by arrangement`;
@@ -149,8 +153,9 @@ const areaFaqs = a => { const n=a.name.split(' &')[0]; return [
 <ul class="ticks dark"><li>${icon('check')}Straight answers and fixed quotes</li><li>${icon('check')}Certificates for all notifiable work</li><li>${icon('check')}Tidy, respectful, on time</li></ul></div>
 <div><h3>Where we work</h3>${Object.values(counties).map(c=>`<h4><a href="/areas/${c.slug}/">${c.name}</a></h4><p class="chips">${areas.filter(a=>a.county===c.slug).slice(0,10).map(areaLink).join('')}</p>`).join('')}</div></div></section>
 <section class="sec"><div class="wrap"><div class="shead"><h2>How it works</h2></div><ol class="steps"><li><b>Contact us</b><span>Call, WhatsApp or use the form with a few details and your postcode.</span></li><li><b>Survey &amp; quote</b><span>A short visit or photos, then a clear written quote.</span></li><li><b>Safe, tidy work</b><span>Carried out to BS 7671 with minimal disruption.</span></li><li><b>Certified</b><span>Testing, certificates and after-work support.</span></li></ol></div></section>
-${reviewsBlock()}
-<section class="sec"><div class="wrap"><div class="shead"><h2>Electrical advice</h2><p>Plain-English guides from our electricians.</p></div><div class="grid3">${posts.slice(0,3).map(postCard).join('')}</div></div></section>
+${reviewsBlock(3)}
+${workStrip()}
+<section class="sec alt"><div class="wrap"><div class="shead"><h2>Electrical advice</h2><p>Plain-English guides from our electricians.</p></div><div class="grid3">${posts.slice(0,3).map(postCard).join('')}</div></div></section>
 ${faqs(h)}${cta()}`;
  page({p:'/',title:'Electricians in Weymouth, Dorset | Highlight Electrical Services',desc:'Weymouth electricians covering Dorset, Devon & Hampshire. 24/7 emergency callouts, EICR testing, rewires, fuse boxes, EV chargers, CCTV. Call 07872 313080.',body,schema:[faqSchema(h)],llm:'Home'});
 }
@@ -168,8 +173,9 @@ page({p:'/services/',title:'Electrical Services in Dorset, Devon & Hampshire | H
 for(const s of services){
  const rel = s.related.map(r=>serviceBySlug[r]);
  const coreAreas = s.core?areas.filter(a=>a.combo):[];
+ const simg={'emergency-electrician':'02','eicr-electrical-testing':'13','consumer-unit-fuse-box-upgrades':'05','rewiring':'12','ev-charger-installation':'20','electrical-repairs-fault-finding':'17','lighting-installation':'03','smart-home-automation':'08','data-cabling':'18','commercial-electrician':'04','electrical-installations':'09','landlord-electrical-services':'06'}[s.slug];
  const body = `<section class="phead"><div class="wrap"><p class="eyebrow">${icon(s.icon)} Highlight Electrical Services</p><h1>${esc(s.h1)}</h1><div class="hero-b"><a class="btn btn-y btn-lg" href="tel:${site.phoneIntl}">${icon('phone')} ${site.phoneDisplay}</a><a class="btn btn-o btn-lg" href="/contact/">Get a quote</a></div></div></section>
-<section class="sec"><div class="wrap narrow">${answerBox(s.answer)}${s.intro.map(t=>`<p>${esc(t)}</p>`).join('')}
+<section class="sec"><div class="wrap narrow">${answerBox(s.answer)}${simg?`<figure class="photo">${gImg(simg,false)}<figcaption>${esc(gallery[+simg-1].alt)}</figcaption></figure>`:''}${s.intro.map(t=>`<p>${esc(t)}</p>`).join('')}
 <h2>What we cover</h2><ul class="list">${s.includes.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
 <h2>Signs you need this</h2><ul class="list">${s.signs.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
 <h2>How it works</h2><ol class="steps v">${s.steps.map((t,i)=>`<li><b>${i+1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
@@ -231,9 +237,13 @@ for(const p of posts){
 <section class="sec alt"><div class="wrap"><h2>Related services</h2><div class="grid3">${rel.map(svcCard).join('')}</div></div></section>${cta()}`});
 }
 
+page({p:'/gallery/',title:'Our Work: Electrical Installation Gallery | Highlight Electrical',desc:'Photos of recent electrical work by Highlight Electrical Services: consumer units, lighting, data cabling and commercial installations across Dorset.',crumbs:[['Home','/'],['Gallery','/gallery/']],llm:'Gallery of recent electrical work',
+ schema:[{'@type':'ImageGallery',name:'Highlight Electrical Services: recent work',url:url('/gallery/'),image:gallery.map(g=>({'@type':'ImageObject',contentUrl:url(`/img/work-${g.n}.webp`),description:g.alt,creditText:site.name,creator:{'@id':orgId}}))}],
+ body:`<section class="phead"><div class="wrap"><h1>Our work</h1><p class="lead">Recent jobs by the Highlight Electrical team: consumer units, lighting, data cabling and commercial installations.</p></div></section><section class="sec"><div class="wrap"><ul class="chips filt" id="filt"><li><button class="chip on" data-f="all">All</button></li>${[...new Set(gallery.map(g=>g.cat))].map(c=>`<li><button class="chip" data-f="${esc(c)}">${esc(c)}</button></li>`).join('')}</ul><div class="gal" id="gal">${gallery.map(g=>`<a href="/img/work-${g.n}.webp" data-cat="${esc(g.cat)}" data-cap="${esc(g.alt)}"><img src="/img/work-${g.n}-sm.webp" alt="${esc(g.alt)}" width="480" height="640" loading="lazy" decoding="async"><span>${esc(g.cat)}</span></a>`).join('')}</div></div></section>${cta('Want work like this at your property?')}`});
+
 // ─── REVIEWS / ABOUT / CONTACT / PRIVACY / 404 ───
 page({p:'/reviews/',title:'Customer Reviews | Highlight Electrical Services',desc:'Read Google reviews for Highlight Electrical Services, electricians in Weymouth covering Dorset, Devon and Hampshire.',crumbs:[['Home','/'],['Reviews','/reviews/']],llm:'Reviews',
- body:`<section class="phead"><div class="wrap"><h1>Customer reviews</h1><p class="lead">Independent feedback from customers, taken from our Google Business Profile.</p></div></section><section class="sec"><div class="wrap">${reviews.length?`<div class="grid3">${reviews.map(x=>`<figure class="rev"><div class="stars" aria-label="${x.rating} out of 5">${'★'.repeat(x.rating)}</div><blockquote>${esc(x.text)}</blockquote><figcaption>${esc(x.author)}${x.area?`, ${esc(x.area)}`:''}${x.date?` · ${esc(x.date)}`:''}</figcaption></figure>`).join('')}</div>`:`<div class="narrow"><p>Our Google reviews will appear here. In the meantime, search for <b>${site.name}</b> on Google Maps to read what customers say.</p></div>`}
+ body:`<section class="phead"><div class="wrap"><h1>Customer reviews</h1><p class="lead">Feedback from customers, taken from our Google Business Profile.</p>${gSummary}</div></section><section class="sec"><div class="wrap">${reviews.length?`<div class="grid3">${reviews.map(x=>`<figure class="rev"><div class="stars" aria-label="${x.rating} out of 5">${'★'.repeat(x.rating)}</div><blockquote>${esc(x.text)}</blockquote><figcaption>${esc(x.author)}${x.area?`, ${esc(x.area)}`:''}${x.date?` · ${esc(x.date)}`:''}</figcaption></figure>`).join('')}</div>`:`<div class="narrow"><p>Our Google reviews will appear here. In the meantime, search for <b>${site.name}</b> on Google Maps to read what customers say.</p></div>`}
 <p class="center" style="margin-top:2rem">${site.googleProfileUrl?`<a class="btn btn-o" target="_blank" rel="noopener" href="${esc(site.googleProfileUrl)}">See all on Google</a> `:''}${site.googleReviewUrl?`<a class="btn btn-y" target="_blank" rel="noopener" href="${esc(site.googleReviewUrl)}">${icon('star')} Leave a review</a>`:''}</p></div></section>${cta()}`});
 
 page({p:'/about/',title:'About Highlight Electrical Services | Weymouth Electricians',desc:'Highlight Electrical Services Ltd is a Weymouth-based electrical contractor covering Dorset, Devon and Hampshire for homes, landlords and businesses.',crumbs:[['Home','/'],['About','/about/']],llm:'About',
@@ -253,7 +263,7 @@ page({p:'/privacy/',title:'Privacy & Cookies | Highlight Electrical Services',de
 page({p:'/404.html',title:'Page not found | Highlight Electrical Services',desc:'Page not found',noindex:true,skipSitemap:true,body:`<section class="sec"><div class="wrap narrow center"><h1>Page not found</h1><p>Try our <a href="/services/">services</a>, <a href="/areas/">areas</a> or call ${tel}.</p></div></section>`});
 
 // ─── static + discovery files ───
-for(const f of fs.readdirSync(path.join(root,'static'))) fs.copyFileSync(path.join(root,'static',f),path.join(dist,f));
+fs.cpSync(path.join(root,'static'),dist,{recursive:true});
 const today = site.published;
 fs.writeFileSync(path.join(dist,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(x=>{const pr=x.p==='/'?'1.0':/^\/services\/[^/]+\/$/.test(x.p)||/^\/areas\/[^/]+\/$/.test(x.p)?'0.9':'0.7';return `<url><loc>${url(x.p)}</loc><lastmod>${(postBySlug[x.p.split('/')[2]]?.date)||today}</lastmod><priority>${pr}</priority></url>`}).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(dist,'robots.txt'),PREVIEW?'User-agent: *\nDisallow: /\n':`User-agent: *\nAllow: /\n\n# AI and answer-engine crawlers are welcome\n${['GPTBot','OAI-SearchBot','ChatGPT-User','ClaudeBot','Claude-SearchBot','Claude-User','PerplexityBot','Perplexity-User','Google-Extended','Applebot-Extended','CCBot','Bingbot'].map(b=>`User-agent: ${b}\nAllow: /\n`).join('\n')}\nSitemap: ${url('/sitemap.xml')}\n`);

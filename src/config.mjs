@@ -16,8 +16,8 @@ export const site = {
   // Google
   gscVerification: '',             // content value of google-site-verification meta tag
   ga4: '',                         // e.g. G-XXXXXXXXXX
-  googleReviewUrl: '',             // https://g.page/r/XXXX/review  (Google Business Profile → "Ask for reviews")
-  googleProfileUrl: '',            // https://maps.google.com/?cid=XXXX
+  googleReviewUrl: 'https://maps.google.com/?cid=4893366288895684433',             // https://g.page/r/XXXX/review  (Google Business Profile → "Ask for reviews")
+  googleProfileUrl: 'https://maps.google.com/?cid=4893366288895684433',            // https://maps.google.com/?cid=XXXX
   placeId: '',                     // for scripts/fetch-reviews
   // Contact form (Formspree / Web3Forms / Basin endpoint). Empty = opens WhatsApp with the message.
   formEndpoint: '',
@@ -26,6 +26,7 @@ export const site = {
   companyNumber: '',
   founded: '',
   sameAs: [],                      // Facebook, Checkatrade, LinkedIn etc.
+  googleRating: '4.9', googleCount: 26, googleAsOf: 'December 2026', // shown as text only (not in schema); update periodically
   showPriceGuides: true,
   published: '2026-12-23',
 };
