@@ -273,4 +273,9 @@ fs.writeFileSync(path.join(dist,'llms-full.txt'),`# ${site.name}: full text\n\n$
 fs.writeFileSync(path.join(dist,'_redirects'),`/our-services /services/ 301\n/our-services/ /services/ 301\n/contact-us /contact/ 301\n/contact-us/ /contact/ 301\n/gallery /about/ 301\n/gallery/ /about/ 301\n/home / 301\n`);
 fs.writeFileSync(path.join(dist,'_headers'),`/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n/style.css\n  Cache-Control: public, max-age=3600\n/site.js\n  Cache-Control: public, max-age=31536000, immutable\n`);
 if(PREVIEW) fs.writeFileSync(path.join(dist,'.nojekyll'),'');
+// GitHub Pages cannot do server redirects: leave tiny redirect pages for the old GoDaddy URLs
+for(const [from,to] of [['our-services','/services/'],['contact-us','/contact/']]){
+  fs.mkdirSync(path.join(dist,from),{recursive:true});
+  fs.writeFileSync(path.join(dist,from,'index.html'),`<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Redirecting…</title><link rel="canonical" href="${url(to)}"><meta http-equiv="refresh" content="0;url=${BASE}${to}"><meta name="robots" content="noindex"></head><body><a href="${BASE}${to}">Continue</a></body></html>`);
+}
 console.log(`Built ${pages.length} indexable pages → dist/`);

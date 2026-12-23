@@ -11,7 +11,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
-      - run: BASE=/${{ github.event.repository.name }} node src/build.mjs
+      - name: Build (preview, or live when CUSTOM_DOMAIN variable is set)
+        run: |
+          if [ -n "${{ vars.CUSTOM_DOMAIN }}" ]; then
+            node src/build.mjs
+            echo "${{ vars.CUSTOM_DOMAIN }}" > dist/CNAME
+          else
+            BASE=/${{ github.event.repository.name }} node src/build.mjs
+          fi
       - uses: actions/upload-pages-artifact@v3
         with: {path: dist}
   deploy:
