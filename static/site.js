@@ -3,7 +3,7 @@ var cfg=document.querySelector('[data-form]');
 document.querySelectorAll('[data-form]').forEach(function(f){
  f.addEventListener('submit',function(e){
   var ep=f.getAttribute('action'),msg=f.querySelector('[data-msg]'),d=new FormData(f);
-  if(d.get('_gotcha')){e.preventDefault();return}
+  if(d.get('_honey')){e.preventDefault();return}
   if(!ep||ep==='#'||ep.slice(-1)==='#'){
    e.preventDefault();
    var t='Hi Highlight Electrical, enquiry from the website:%0AName: '+encodeURIComponent(d.get('name'))+'%0APhone: '+encodeURIComponent(d.get('phone'))+'%0APostcode: '+encodeURIComponent(d.get('postcode'))+'%0AService: '+encodeURIComponent(d.get('service'))+'%0A'+encodeURIComponent(d.get('message')||'');
